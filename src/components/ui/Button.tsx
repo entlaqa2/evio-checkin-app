@@ -1,11 +1,12 @@
 import {
     ActivityIndicator,
+    Platform,
     Pressable,
     StyleSheet,
     Text,
     ViewStyle,
 } from "react-native"
-import { colors, radius, spacing } from "@/theme/colors"
+import { colors, radius } from "@/theme/colors"
 
 interface Props {
     title: string
@@ -15,6 +16,7 @@ interface Props {
     loading?: boolean
     style?: ViewStyle
     fullWidth?: boolean
+    icon?: React.ReactNode
 }
 
 export function Button({
@@ -25,59 +27,67 @@ export function Button({
     loading,
     style,
     fullWidth,
+    icon,
 }: Props) {
-    const palette = paletteFor(variant, disabled ?? loading ?? false)
+    const pal = paletteFor(variant)
+    const inactive = disabled || loading
+
     return (
         <Pressable
             onPress={onPress}
-            disabled={disabled || loading}
+            disabled={inactive}
             style={({ pressed }) => [
-                styles.base,
-                { backgroundColor: palette.bg },
-                palette.border ? { borderWidth: 1, borderColor: palette.border } : null,
-                fullWidth ? { width: "100%" } : null,
-                pressed ? { opacity: 0.85 } : null,
+                s.base,
+                { backgroundColor: pal.bg },
+                pal.border ? { borderWidth: 1.5, borderColor: pal.border } : null,
+                fullWidth ? { width: "100%" as any } : null,
+                pressed ? { opacity: 0.9, transform: [{ scale: 0.98 }] } : null,
+                inactive ? { opacity: 0.55 } : null,
+                variant === "primary" ? s.primaryShadow : null,
                 style,
             ]}
         >
             {loading ? (
-                <ActivityIndicator color={palette.fg} />
+                <ActivityIndicator color={pal.fg} />
             ) : (
-                <Text style={[styles.text, { color: palette.fg }]}>{title}</Text>
+                <>
+                    {icon}
+                    <Text style={[s.text, { color: pal.fg }]}>{title}</Text>
+                </>
             )}
         </Pressable>
     )
 }
 
-function paletteFor(variant: Props["variant"], inactive: boolean) {
-    const dim = inactive ? 0.5 : 1
-    switch (variant) {
+function paletteFor(v: Props["variant"]) {
+    switch (v) {
         case "secondary":
-            return {
-                bg: "transparent",
-                fg: colors.navy,
-                border: colors.border,
-                opacity: dim,
-            }
+            return { bg: "#fff", fg: colors.navy, border: colors.navy }
         case "ghost":
-            return { bg: "transparent", fg: colors.navy, border: null, opacity: dim }
+            return { bg: "transparent", fg: colors.navy, border: null }
         case "danger":
-            return { bg: colors.error, fg: "#fff", border: null, opacity: dim }
+            return { bg: colors.error, fg: "#fff", border: null }
         default:
-            return { bg: colors.primary, fg: "#fff", border: null, opacity: dim }
+            return { bg: colors.primary, fg: "#fff", border: null }
     }
 }
 
-const styles = StyleSheet.create({
+const s = StyleSheet.create({
     base: {
-        height: 48,
-        paddingHorizontal: spacing.lg,
+        height: 50,
+        paddingHorizontal: 20,
         borderRadius: radius.md,
         alignItems: "center",
         justifyContent: "center",
+        flexDirection: "row",
+        gap: 10,
     },
     text: {
         fontSize: 15,
-        fontWeight: "600",
+        fontWeight: "700",
     },
+    primaryShadow: Platform.select({
+        ios: { shadowColor: colors.primary, shadowOpacity: 0.3, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
+        android: { elevation: 6 },
+    }) as ViewStyle,
 })

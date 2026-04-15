@@ -119,7 +119,13 @@ export interface EventDetail {
     gates: Gate[]
     sessions: SessionLite[]
     stats: CheckInStats
+    sessionStats: Record<string, CheckInStats>
     assignments: SecurityAssignment[]
+    myScope: {
+        isEventWide: boolean
+        assignedGateIds: (string | null)[]
+        assignedSessionIds: (string | null)[]
+    }
 }
 
 export interface SessionDetail {

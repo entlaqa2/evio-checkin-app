@@ -1,21 +1,32 @@
-import { StyleSheet, View, ViewProps } from "react-native"
-import { colors, radius } from "@/theme/colors"
+import { Platform, StyleSheet, View, ViewProps, ViewStyle } from "react-native"
+import { colors } from "@/theme/colors"
 
-export function Card({ style, ...rest }: ViewProps) {
-    return <View style={[styles.card, style]} {...rest} />
+interface Props extends ViewProps {
+    /** Color for the thin top band. Pass null to hide. Default: colors.navy */
+    bandColor?: string | null
 }
 
-const styles = StyleSheet.create({
+const SHADOW = Platform.select({
+    ios: { shadowColor: "#000", shadowOpacity: 0.06, shadowRadius: 12, shadowOffset: { width: 0, height: 4 } },
+    android: { elevation: 2 },
+}) as ViewStyle
+
+export function Card({ bandColor = colors.navy, style, children, ...rest }: Props) {
+    return (
+        <View style={[s.card, style]} {...rest}>
+            {bandColor !== null && <View style={[s.band, { backgroundColor: bandColor }]} />}
+            <View style={s.body}>{children}</View>
+        </View>
+    )
+}
+
+const s = StyleSheet.create({
     card: {
-        backgroundColor: colors.surface,
-        borderRadius: radius.lg,
-        padding: 16,
-        borderWidth: 1,
-        borderColor: colors.borderSubtle,
-        shadowColor: "#000",
-        shadowOpacity: 0.04,
-        shadowRadius: 8,
-        shadowOffset: { width: 0, height: 2 },
-        elevation: 1,
+        backgroundColor: "#fff",
+        borderRadius: 16,
+        overflow: "hidden",
+        ...SHADOW,
     },
+    band: { height: 4 },
+    body: { padding: 16 },
 })

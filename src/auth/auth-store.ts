@@ -55,7 +55,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     },
 
     async clear() {
-        await SecureStorage.clear()
+        // Only clear session tokens — keep biometric credentials so
+        // the user can re-login with biometric after logout.
+        await SecureStorage.clearSession()
         set({ user: null, accessToken: null, refreshToken: null })
     },
 }))
